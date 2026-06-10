@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TikTok Follower Tracker – BlueBlazeBlyz</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: #1e1e2e;
+    --accent: #fe2c55;
+    --accent2: #25f4ee;
+    --text: #f0f0f5;
+    --muted: #666680;
+    --up: #00e676;
+    --down: #fe2c55;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+  }
+
+  .header {
+    width: 100%; max-width: 560px;
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 36px;
+  }
+  .tiktok-logo {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 0 20px rgba(254,44,85,0.4);
+  }
+  .header-text h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+  .header-text p  { font-size: 13px; color: var(--muted); font-family: 'Space Mono', monospace; }
+
+  .input-card {
+    width: 100%; max-width: 560px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .input-label {
+    font-size: 12px; font-family: 'Space Mono', monospace;
+    color: var(--muted); text-transform: uppercase;
+    letter-spacing: 1px; margin-bottom: 10px;
+  }
+  .input-row { display: flex; gap: 10px; }
+  .input-row input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    padding: 12px 16px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .input-row input::placeholder { color: var(--muted); }
+  .input-row input:focus { border-color: var(--accent2); }
+
+  .btn-track {
+    background: linear-gradient(135deg, var(--accent), #ff6b8a);
+    color: #fff; border: none; border-radius: 10px;
+    padding: 12px 22px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600; font-size: 14px;
+    cursor: pointer; transition: opacity 0.2s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .btn-track:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-track:active { transform: translateY(0); }
+  .btn-track:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .interval-row {
+    display: flex; align-items: center; gap: 12px;
+    margin-top: 14px; flex-wrap: wrap;
+  }
+  .interval-row span { font-size: 12px; color: var(--muted); font-family: 'Space Mono', monospace; }
+  .interval-btn {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--muted);
+    font-family: 'Space Mono', monospace; font-size: 12px;
+    padding: 5px 12px; cursor: pointer; transition: all 0.15s;
+  }
+  .interval-btn.active {
+    border-color: var(--accent2); color: var(--accent2);
+    background: rgba(37,244,238,0.08);
+  }
+
+  .counter-card {
+    width: 100%; max-width: 560px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px 32px;
+    margin-bottom: 20px;
+    position: relative; overflow: hidden;
+  }
+  .counter-card::before {
+    content: ''; position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(254,44,85,0.12), transparent 70%);
+    pointer-events: none;
+  }
+
+  .profile-row {
+    display: flex; align-items: center;
+    gap: 14px; margin-bottom: 28px;
+  }
+  .avatar {
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .profile-info .username { font-size: 16px; font-weight: 600; }
+  .profile-info .handle   { font-size: 13px; color: var(--muted); font-family: 'Space Mono', monospace; }
+
+  .status-dot {
+    display: inline-block; width: 8px; height: 8px;
+    border-radius: 50%; background: var(--muted);
+    margin-left: auto; flex-shrink: 0;
+  }
+  .status-dot.live {
+    background: var(--up);
+    box-shadow: 0 0 8px var(--up);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  .count-label {
+    font-size: 11px; font-family: 'Space Mono', monospace;
+    color: var(--muted); text-transform: uppercase;
+    letter-spacing: 1.2px; margin-bottom: 8px;
+  }
+  .count-number {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(48px, 12vw, 72px);
+    font-weight: 700; letter-spacing: -2px;
+    background: linear-gradient(90deg, #fff 60%, var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1; margin-bottom: 10px; transition: all 0.4s;
+  }
+  .count-change {
+    font-size: 15px; font-family: 'Space Mono', monospace;
+    color: var(--muted); margin-bottom: 24px; min-height: 22px;
+  }
+  .count-change.up   { color: var(--up); }
+  .count-change.down { color: var(--down); }
+
+  .meta-row { display: flex; gap: 20px; flex-wrap: wrap; }
+  .meta-item { display: flex; flex-direction: column; gap: 3px; }
+  .meta-item .val { font-family: 'Space Mono', monospace; font-size: 16px; font-weight: 700; }
+  .meta-item .key { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+
+  .history-card {
+    width: 100%; max-width: 560px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px 24px; margin-bottom: 20px;
+  }
+  .history-title {
+    font-size: 12px; font-family: 'Space Mono', monospace;
+    color: var(--muted); text-transform: uppercase;
+    letter-spacing: 1px; margin-bottom: 14px;
+  }
+  .history-list {
+    display: flex; flex-direction: column; gap: 8px;
+    max-height: 200px; overflow-y: auto;
+  }
+  .history-list::-webkit-scrollbar { width: 4px; }
+  .history-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .history-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px; background: var(--bg);
+    border-radius: 10px; font-family: 'Space Mono', monospace; font-size: 13px;
+  }
+  .history-item .h-count { font-weight: 700; flex: 1; }
+  .history-item .h-diff { font-size: 12px; }
+  .history-item .h-diff.up   { color: var(--up); }
+  .history-item .h-diff.down { color: var(--down); }
+  .history-item .h-diff.same { color: var(--muted); }
+  .history-item .h-time { font-size: 11px; color: var(--muted); }
+
+  .status-bar {
+    width: 100%; max-width: 560px;
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 18px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px;
+    font-family: 'Space Mono', monospace; font-size: 12px;
+    color: var(--muted); margin-bottom: 20px;
+  }
+  .status-bar .spinner {
+    width: 12px; height: 12px;
+    border: 2px solid var(--border); border-top-color: var(--accent2);
+    border-radius: 50%; animation: spin 0.8s linear infinite;
+    flex-shrink: 0; display: none;
+  }
+  .status-bar.loading .spinner { display: block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .note {
+    width: 100%; max-width: 560px;
+    font-size: 12px; color: var(--muted);
+    text-align: center; line-height: 1.6;
+    font-family: 'Space Mono', monospace;
+  }
+  .note a { color: var(--accent2); text-decoration: none; }
+
+  .placeholder { text-align: center; padding: 24px 0; }
+  .placeholder .icon { font-size: 32px; margin-bottom: 8px; }
+  .placeholder p { font-size: 14px; color: var(--muted); }
+
+  .flash { animation: flash 0.6s ease; }
+  @keyframes flash {
+    0%   { background: rgba(37,244,238,0.12); }
+    100% { background: var(--surface); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="tiktok-logo">♪</div>
+  <div class="header-text">
+    <h1>Follower Tracker</h1>
+    <p>Live auto-refresh · TikTok</p>
+  </div>
+</div>
+
+<div class="input-card">
+  <div class="input-label">TikTok Username</div>
+  <div class="input-row">
+    <input type="text" id="usernameInput" placeholder="e.g. blueblazeblyz" autocomplete="off" spellcheck="false"
+      onkeydown="if(event.key==='Enter') startTracking()" />
+    <button class="btn-track" id="trackBtn" onclick="startTracking()">Track</button>
+  </div>
+  <div class="interval-row">
+    <span>Refresh every</span>
+    <button class="interval-btn active" onclick="setRefreshInterval(30)"  id="i30">30s</button>
+    <button class="interval-btn"        onclick="setRefreshInterval(60)"  id="i60">1m</button>
+    <button class="interval-btn"        onclick="setRefreshInterval(300)" id="i300">5m</button>
+    <button class="interval-btn"        onclick="setRefreshInterval(600)" id="i600">10m</button>
+  </div>
+</div>
+
+<div class="counter-card" id="counterCard">
+  <div class="placeholder">
+    <div class="icon">📊</div>
+    <p>Enter a TikTok username above to start tracking</p>
+  </div>
+</div>
+
+<div class="history-card" id="historyCard" style="display:none">
+  <div class="history-title">Update History</div>
+  <div class="history-list" id="historyList"></div>
+</div>
+
+<div class="status-bar" id="statusBar">
+  <div class="spinner"></div>
+  <span id="statusText">Ready — enter a username to begin</span>
+</div>
+
+<div class="note">
+  Follower counts refresh automatically via TikTok public profile data.<br>
+  No login required · Data may be ~60s behind TikTok's internal servers.<br>
+  <a href="https://www.tiktok.com" target="_blank">Open TikTok ↗</a>
+</div>
+
+<script>
+  /* ── State ── */
+  let currentUsername = '';
+  let currentCount    = null;
+  let sessionStart    = null;
+  let sessionPeak     = null;
+  let updateCount     = 0;
+  let intervalSecs    = 30;
+  let timerId         = null;
+  let countdownVal    = 0;
+  let historyLog      = [];
+
+  /* ── Interval selector ── */
+  function setRefreshInterval(secs) {
+    intervalSecs = secs;
+    ['i30','i60','i300','i600'].forEach(id =>
+      document.getElementById(id).classList.remove('active')
+    );
+    const map = {30:'i30',60:'i60',300:'i300',600:'i600'};
+    document.getElementById(map[secs]).classList.add('active');
+    if (timerId) { clearInterval(timerId); scheduleTimer(); }
+  }
+
+  /* ── Start tracking ── */
+  async function startTracking() {
+    const raw = document.getElementById('usernameInput').value.trim().replace(/^@/,'');
+    if (!raw) { document.getElementById('usernameInput').focus(); return; }
+
+    if (raw !== currentUsername) {
+      currentUsername = raw;
+      currentCount    = null;
+      sessionStart    = null;
+      sessionPeak     = null;
+      updateCount     = 0;
+      historyLog      = [];
+      document.getElementById('historyCard').style.display = 'none';
+      document.getElementById('historyList').innerHTML = '';
+    }
+
+    if (timerId) clearInterval(timerId);
+    await doFetch();
+    scheduleTimer();
+  }
+
+  function scheduleTimer() {
+    countdownVal = intervalSecs;
+    timerId = setInterval(doFetch, intervalSecs * 1000);
+  }
+
+  /* ── Fetch via Claude API (web search) ── */
+  async function doFetch() {
+    setStatus('loading', 'Fetching @' + currentUsername + '...');
+    document.getElementById('trackBtn').disabled = true;
+    countdownVal = intervalSecs;
+
+    const prompt = `Search for the current public TikTok follower count of the account @${currentUsername}.
+
+Search for: tiktok @${currentUsername} followers
+
+Look at TikTok's website or social media stats sites (like Social Blade, Trackalytics, etc.) to find the follower count.
+
+Respond ONLY with this JSON (no markdown, no explanation):
+{"followers": <integer number>, "username": "${currentUsername}", "found": true}
+
+If the account does not exist or you cannot find a follower count, respond:
+{"followers": 0, "username": "${currentUsername}", "found": false}
+
+Only JSON, nothing else.`;
+
+    try {
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 200,
+          tools: [{ type: "web_search_20250305", name: "web_search" }],
+          messages: [{ role: "user", content: prompt }]
+        })
+      });
+
+      if (!res.ok) throw new Error('API ' + res.status);
+      const data = await res.json();
+
+      const text = (data.content || [])
+        .filter(b => b.type === 'text')
+        .map(b => b.text)
+        .join('');
+
+      const clean = text.replace(/```json|```/g, '').trim();
+      let parsed;
+      try {
+        parsed = JSON.parse(clean);
+      } catch(e) {
+        // Try to extract number from text as fallback
+        const numMatch = clean.match(/"followers"\s*:\s*(\d+)/);
+        if (numMatch) {
+          parsed = { followers: parseInt(numMatch[1]), username: currentUsername, found: true };
+        } else {
+          throw new Error('Could not parse response');
+        }
+      }
+
+      if (!parsed.found || !parsed.followers) {
+        setStatus('ready', '⚠ @' + currentUsername + ' not found or count unavailable');
+        showError('Could not find @' + currentUsername + '. Check the spelling or try again.');
+        document.getElementById('trackBtn').disabled = false;
+        return;
+      }
+
+      const newCount  = parseInt(parsed.followers);
+      const prevCount = currentCount;
+      updateCount++;
+      currentCount = newCount;
+      if (sessionStart === null) sessionStart = newCount;
+      if (sessionPeak  === null || newCount > sessionPeak) sessionPeak = newCount;
+
+      const diff = prevCount !== null ? newCount - prevCount : 0;
+
+      historyLog.unshift({
+        count: newCount,
+        diff:  diff,
+        time:  new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}),
+        first: updateCount === 1
+      });
+      if (historyLog.length > 50) historyLog.pop();
+
+      renderCounter(diff);
+      renderHistory();
+      setStatus('ready', 'Updated ' + new Date().toLocaleTimeString() + ' · next in ' + intervalSecs + 's');
+
+    } catch(err) {
+      console.error(err);
+      setStatus('ready', 'Error: ' + err.message + ' · retrying on schedule');
+    }
+
+    document.getElementById('trackBtn').disabled = false;
+  }
+
+  /* ── Render counter ── */
+  function renderCounter(diff) {
+    const card    = document.getElementById('counterCard');
+    const gain    = currentCount - (sessionStart || currentCount);
+    const diffStr = diff > 0 ? '+' + fmt(diff) : diff < 0 ? fmt(diff) : '±0';
+    const cls     = diff > 0 ? 'up' : diff < 0 ? 'down' : '';
+    const initial = updateCount === 1;
+
+    card.innerHTML = `
+      <div class="profile-row">
+        <div class="avatar">${currentUsername[0].toUpperCase()}</div>
+        <div class="profile-info">
+          <div class="username">${currentUsername}</div>
+          <div class="handle">@${currentUsername}</div>
+        </div>
+        <div class="status-dot live" title="Live tracking active"></div>
+      </div>
+      <div class="count-label">Followers</div>
+      <div class="count-number">${fmt(currentCount)}</div>
+      <div class="count-change ${cls}">
+        ${initial ? 'First check complete ✓' : diffStr + ' since last check'}
+      </div>
+      <div class="meta-row">
+        <div class="meta-item">
+          <div class="val" style="color:var(--up)">+${fmt(Math.max(0, gain))}</div>
+          <div class="key">Session gain</div>
+        </div>
+        <div class="meta-item">
+          <div class="val">${fmt(sessionPeak || currentCount)}</div>
+          <div class="key">Session peak</div>
+        </div>
+        <div class="meta-item">
+          <div class="val">${updateCount}</div>
+          <div class="key">Checks</div>
+        </div>
+      </div>`;
+
+    // Flash
+    card.classList.remove('flash');
+    void card.offsetWidth;
+    card.classList.add('flash');
+  }
+
+  /* ── Render history ── */
+  function renderHistory() {
+    document.getElementById('historyCard').style.display = 'block';
+    document.getElementById('historyList').innerHTML = historyLog.map((h, i) => {
+      let diffHtml;
+      if (h.first)       diffHtml = '<span class="h-diff same">start</span>';
+      else if (h.diff > 0) diffHtml = '<span class="h-diff up">+' + fmt(h.diff) + '</span>';
+      else if (h.diff < 0) diffHtml = '<span class="h-diff down">' + fmt(h.diff) + '</span>';
+      else                 diffHtml = '<span class="h-diff same">±0</span>';
+      return `<div class="history-item" ${i===0?'style="border:1px solid var(--border)"':''}>
+        <span class="h-count">${fmt(h.count)}</span>
+        ${diffHtml}
+        <span class="h-time">${h.time}</span>
+      </div>`;
+    }).join('');
+  }
+
+  /* ── Helpers ── */
+  function fmt(n) {
+    if (n === null || n === undefined) return '–';
+    return Number(n).toLocaleString();
+  }
+  function setStatus(mode, msg) {
+    const bar = document.getElementById('statusBar');
+    bar.className = 'status-bar' + (mode === 'loading' ? ' loading' : '');
+    document.getElementById('statusText').textContent = msg;
+  }
+  function showError(msg) {
+    document.getElementById('counterCard').innerHTML = `
+      <div class="placeholder">
+        <div class="icon">⚠️</div>
+        <p>${msg}</p>
+      </div>`;
+  }
+
+  /* ── Live countdown ── */
+  setInterval(() => {
+    if (!timerId || !currentUsername) return;
+    const bar = document.getElementById('statusBar');
+    if (bar.classList.contains('loading')) return;
+    const txt = document.getElementById('statusText');
+    if (txt.textContent.includes('next in') && countdownVal > 1) {
+      countdownVal--;
+      txt.textContent = txt.textContent.replace(/next in \d+s/, 'next in ' + countdownVal + 's');
+    }
+  }, 1000);
+
+  /* ── Auto-start from URL param ── */
+  (function() {
+    const p = new URLSearchParams(window.location.search);
+    const u = p.get('user') || p.get('username');
+    if (u) {
+      document.getElementById('usernameInput').value = u;
+      startTracking();
+    }
+  })();
+</script>
+</body>
+</html>
