@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BlueBlaze — Furry & Fursuit Artist</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pink:    #FF6FD8;
+      --cyan:    #00F0FF;
+      --yellow:  #FFE566;
+      --purple:  #C084FC;
+      --soft-bg: #1a0a2e;
+      --card-bg: rgba(255,255,255,0.05);
+      --white:   #ffffff;
+      --muted:   rgba(255,255,255,0.6);
+      --border:  rgba(255,255,255,0.10);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--soft-bg);
+      color: var(--white);
+      font-family: 'Nunito', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 15% 20%, rgba(255,111,216,0.7) 0%, transparent 100%),
+        radial-gradient(1px 1px at 80% 10%, rgba(0,240,255,0.6) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 45% 60%, rgba(255,229,102,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 70% 80%, rgba(192,132,252,0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 25% 85%, rgba(0,240,255,0.4) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 90% 45%, rgba(255,111,216,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 55% 30%, rgba(255,229,102,0.4) 0%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.25;
+      pointer-events: none;
+      z-index: 0;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+    .blob-1 { width: 400px; height: 400px; background: var(--pink);   top: -100px; left: -100px; animation-delay: 0s; }
+    .blob-2 { width: 350px; height: 350px; background: var(--cyan);   bottom: -80px; right: -80px; animation-delay: -4s; }
+    .blob-3 { width: 300px; height: 300px; background: var(--purple); top: 40%; left: 30%; animation-delay: -8s; }
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(30px, 20px) scale(1.08); }
+    }
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(16px);
+      background: rgba(26,10,46,0.75);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+    }
+    .nav-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      background: linear-gradient(90deg, var(--pink), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 0.04em;
+    }
+    .nav-links { display: flex; gap: 28px; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .hero {
+      padding: 100px 0 80px;
+      text-align: center;
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      border: 1px solid rgba(0,240,255,0.35);
+      border-radius: 100px;
+      padding: 5px 16px;
+      margin-bottom: 28px;
+    }
+    .hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(3rem, 10vw, 5.5rem);
+      font-weight: 700;
+      line-height: 1.0;
+      background: linear-gradient(135deg, var(--pink) 0%, var(--cyan) 50%, var(--yellow) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 20px;
+    }
+    .hero-subtitle {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 480px;
+      margin: 0 auto 36px;
+      line-height: 1.7;
+    }
+    .hero-subtitle strong { color: var(--white); font-weight: 700; }
+    .hero-badges {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 44px;
+    }
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 15px;
+      border-radius: 100px;
+      letter-spacing: 0.04em;
+    }
+    .badge-pink   { background: rgba(255,111,216,0.15); color: var(--pink);   border: 1px solid rgba(255,111,216,0.3); }
+    .badge-cyan   { background: rgba(0,240,255,0.12);   color: var(--cyan);   border: 1px solid rgba(0,240,255,0.3); }
+    .badge-yellow { background: rgba(255,229,102,0.12); color: var(--yellow); border: 1px solid rgba(255,229,102,0.3); }
+    .badge-purple { background: rgba(192,132,252,0.12); color: var(--purple); border: 1px solid rgba(192,132,252,0.3); }
+    .cta-row {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 28px;
+      border-radius: 100px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform 0.18s, box-shadow 0.18s;
+      cursor: pointer;
+      border: none;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: #fff;
+      box-shadow: 0 0 24px rgba(255,111,216,0.45);
+    }
+    .btn-primary:hover { box-shadow: 0 0 38px rgba(255,111,216,0.7); }
+    .btn-outline {
+      background: transparent;
+      color: var(--cyan);
+      border: 1.5px solid rgba(0,240,255,0.45);
+      box-shadow: 0 0 16px rgba(0,240,255,0.15);
+    }
+    .btn-outline:hover {
+      background: rgba(0,240,255,0.08);
+      box-shadow: 0 0 28px rgba(0,240,255,0.35);
+    }
+    .divider {
+      width: 60px;
+      height: 3px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, var(--pink), var(--cyan));
+      margin: 0 auto 48px;
+    }
+    section { padding: 70px 0; }
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--pink);
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 48px;
+      line-height: 1.2;
+    }
+    .about-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px 44px;
+      backdrop-filter: blur(10px);
+      position: relative;
+      overflow: hidden;
+    }
+    .about-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--pink), var(--cyan), var(--yellow));
+    }
+    .about-card p {
+      font-size: 1.0rem;
+      line-height: 1.85;
+      color: rgba(255,255,255,0.85);
+      margin-bottom: 18px;
+    }
+    .about-card p:last-child { margin-bottom: 0; }
+    .about-card p strong { color: var(--white); }
+    .about-highlight { color: var(--cyan); font-weight: 700; }
+    .about-highlight-pink { color: var(--pink); font-weight: 700; }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 30px 26px;
+      backdrop-filter: blur(10px);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .card:hover { transform: translateY(-4px); }
+    .card:hover.c-pink   { border-color: rgba(255,111,216,0.5); }
+    .card:hover.c-cyan   { border-color: rgba(0,240,255,0.5); }
+    .card:hover.c-yellow { border-color: rgba(255,229,102,0.5); }
+    .card:hover.c-purple { border-color: rgba(192,132,252,0.5); }
+    .card-icon { font-size: 2rem; margin-bottom: 14px; display: block; }
+    .card-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .c-pink   .card-title { color: var(--pink); }
+    .c-cyan   .card-title { color: var(--cyan); }
+    .c-yellow .card-title { color: var(--yellow); }
+    .c-purple .card-title { color: var(--purple); }
+    .card p { font-size: 0.85rem; color: var(--muted); line-height: 1.65; }
+    .comm-banner {
+      background: linear-gradient(135deg, rgba(255,111,216,0.12), rgba(0,240,255,0.10));
+      border: 1px solid rgba(255,111,216,0.25);
+      border-radius: 24px;
+      padding: 44px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .comm-banner::after {
+      content: '🐾';
+      position: absolute;
+      font-size: 8rem;
+      opacity: 0.06;
+      right: -10px;
+      top: -10px;
+      line-height: 1;
+    }
+    .comm-banner h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .comm-banner p { color: var(--muted); font-size: 0.95rem; margin-bottom: 28px; line-height: 1.7; }
+    .comm-slots { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; }
+    .slot {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 800;
+    }
+    .slot-open   { background: rgba(0,240,255,0.2);   color: var(--cyan);  border: 1.5px solid var(--cyan); }
+    .slot-open::before { content: '✓'; }
+    .slot-fill   { background: rgba(255,111,216,0.15); color: var(--pink);  border: 1.5px solid rgba(255,111,216,0.4); }
+    .slot-fill::before { content: '•'; font-size: 1rem; }
+
+    /* ── LIVE FOLLOWER TRACKER ── */
+    .tiktok-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(0,240,255,0.2);
+      border-radius: 24px;
+      padding: 44px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .tiktok-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(0,240,255,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .tiktok-icon { font-size: 3.5rem; margin-bottom: 16px; display: block; filter: drop-shadow(0 0 16px rgba(0,240,255,0.5)); }
+    .tiktok-card h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; font-weight: 700; margin-bottom: 14px; }
+
+    /* Big live counter */
+    .live-counter-wrap {
+      margin: 0 auto 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .live-dot-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .live-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #00FF88;
+      box-shadow: 0 0 8px #00FF88;
+      animation: pulse-dot 1.4s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.4; transform: scale(0.7); }
+    }
+    .live-label { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #00FF88; }
+
+    .follower-number {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(3rem, 12vw, 5.5rem);
+      font-weight: 700;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--cyan), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      transition: all 0.4s ease;
+      position: relative;
+    }
+    .follower-number.bump {
+      animation: bump 0.4s ease;
+    }
+    @keyframes bump {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.18); filter: drop-shadow(0 0 20px rgba(0,240,255,0.8)); }
+      100% { transform: scale(1); }
+    }
+    .follower-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    /* Progress bar */
+    .goal-bar-wrap { margin: 0 auto 8px; max-width: 400px; width: 100%; }
+    .goal-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .goal-bar {
+      height: 10px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+    .goal-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--pink));
+      border-radius: 100px;
+      box-shadow: 0 0 14px rgba(0,240,255,0.6);
+      transition: width 0.8s ease;
+    }
+    .goal-pct {
+      font-size: 0.78rem;
+      color: var(--cyan);
+      font-weight: 800;
+      text-align: right;
+      margin-top: 6px;
+      margin-bottom: 20px;
+      max-width: 400px;
+      width: 100%;
+    }
+
+    /* Delta badge */
+    .delta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0,255,136,0.12);
+      border: 1px solid rgba(0,255,136,0.3);
+      border-radius: 100px;
+      padding: 5px 14px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #00FF88;
+      margin-bottom: 24px;
+      min-height: 28px;
+    }
+    .delta-badge.hidden { opacity: 0; }
+
+    /* Manual update input */
+    .update-box {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      max-width: 400px;
+      width: 100%;
+    }
+    .update-box p {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .update-row { display: flex; gap: 10px; }
+    .update-input {
+      flex: 1;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 100px;
+      padding: 9px 18px;
+      color: var(--white);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .update-input:focus { border-color: var(--cyan); }
+    .update-input::placeholder { color: rgba(255,255,255,0.25); }
+    .btn-update {
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      color: #0a0a1a;
+      font-weight: 800;
+      padding: 9px 20px;
+      border-radius: 100px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      border: none;
+      font-family: 'Nunito', sans-serif;
+    }
+    .btn-update:hover { transform: translateY(-1px); box-shadow: 0 0 20px rgba(0,240,255,0.5); }
+
+    /* Milestone badges */
+    .milestones {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 28px;
+      max-width: 400px;
+      width: 100%;
+    }
+    .milestone {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 100px;
+      border: 1px solid;
+      opacity: 0.4;
+      transition: opacity 0.5s, box-shadow 0.5s;
+    }
+    .milestone.reached {
+      opacity: 1;
+      box-shadow: 0 0 12px currentColor;
+    }
+    .m100  { color: var(--yellow); border-color: rgba(255,229,102,0.4); }
+    .m250  { color: var(--pink);   border-color: rgba(255,111,216,0.4); }
+    .m500  { color: var(--cyan);   border-color: rgba(0,240,255,0.4); }
+    .m750  { color: var(--purple); border-color: rgba(192,132,252,0.4); }
+    .m1000 { color: var(--yellow); border-color: rgba(255,229,102,0.4); }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 9998;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0;
+      text-align: center;
+    }
+    footer p { font-size: 0.8rem; color: var(--muted); }
+    footer a { color: var(--pink); text-decoration: none; }
+    .footer-paw { font-size: 1.4rem; display: block; margin-bottom: 10px; }
+
+    @keyframes sparkle-fade {
+      0%   { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.3) translateY(-12px); }
+    }
+    .sparkle {
+      position: fixed;
+      pointer-events: none;
+      font-size: 0.9rem;
+      z-index: 9999;
+      animation: sparkle-fade 0.7s ease forwards;
+    }
+    @media (max-width: 600px) {
+      .about-card { padding: 28px 22px; }
+      .comm-banner, .tiktok-card { padding: 32px 22px; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas"></canvas>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <nav>
+    <div class="container">
+      <span class="nav-logo">✦ BlueBlaze</span>
+      <div class="nav-links">
+        <a href="#about">About</a>
+        <a href="#what-i-do">What I Do</a>
+        <a href="#commissions">Commissions</a>
+        <a href="#tiktok">TikTok</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="hero">
+      <div class="hero-tag">🐾 Furry & Fursuit Artist</div>
+      <h1>BlueBlaze</h1>
+      <p class="hero-subtitle">
+        <strong>Artist. Student. Gamer.</strong><br>
+        Creating furry & fursuit art with passion, color, and a whole lot of heart.
+      </p>
+      <div class="hero-badges">
+        <span class="badge badge-pink">🎨 Furry Art</span>
+        <span class="badge badge-cyan">🦊 Fursuit Design</span>
+        <span class="badge badge-yellow">🎮 Gamer</span>
+        <span class="badge badge-purple">📚 Student</span>
+      </div>
+      <div class="cta-row">
+        <a href="#commissions" class="btn btn-primary">✨ Commission Me</a>
+        <a href="https://www.tiktok.com/@blueblaze.blyz" target="_blank" class="btn btn-outline">🎵 Follow on TikTok</a>
+      </div>
+    </div>
+  </div>
+
+  <section id="about">
+    <div class="container">
+      <p class="section-label">Who I Am</p>
+      <h2 class="section-title">Hey, I'm <span style="color:var(--pink)">BlueBlaze</span> 👋</h2>
+      <div class="divider"></div>
+      <div class="about-card">
+        <p>
+          Hey there! I'm <strong>BlueBlaze</strong> — a <span class="about-highlight-pink">furry and fursuit artist</span>,
+          student, and gamer who lives and breathes creativity. For me, art isn't just something I do —
+          it's how I connect with one of the most colourful, welcoming communities in the world. 🐾
+        </p>
+        <p>
+          I specialise in <span class="about-highlight">furry character art and fursuit design</span>, and I pour
+          genuine love into every single piece I create. Whether it's bringing someone's fursona to life for the first time
+          or crafting a detailed fursuit concept, I want every piece to feel personal, vibrant, and
+          <em>really</em> you.
+        </p>
+        <p>
+          One thing you'll quickly notice about me?
+          <strong>I'm always creating.</strong> I open commissions every single day — up to 5 slots —
+          because honestly, I just can't stop. If there's a canvas (digital or otherwise), I'm filling it.
+          When I'm not drawing, I'm gaming or studying, but the creative spark? That never switches off. 🔥
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="what-i-do">
+    <div class="container">
+      <p class="section-label">My World</p>
+      <h2 class="section-title">What I Do</h2>
+      <div class="divider"></div>
+      <div class="cards-grid">
+        <div class="card c-pink">
+          <span class="card-icon">🎨</span>
+          <div class="card-title">Furry Art</div>
+          <p>Colourful, expressive character illustrations that bring fursonas and OCs to life with personality and style.</p>
+        </div>
+        <div class="card c-cyan">
+          <span class="card-icon">🦊</span>
+          <div class="card-title">Fursuit Design</div>
+          <p>Detailed fursuit concepts and design sheets — bold shapes, vivid palettes, and every little detail counted.</p>
+        </div>
+        <div class="card c-yellow">
+          <span class="card-icon">🎮</span>
+          <div class="card-title">Gaming</div>
+          <p>When the stylus is down, the controller is up. Gaming is my recharge mode and a big part of who I am.</p>
+        </div>
+        <div class="card c-purple">
+          <span class="card-icon">📚</span>
+          <div class="card-title">Student Life</div>
+          <p>Balancing studies and art every day — because being passionate about multiple things at once is totally valid.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="commissions">
+    <div class="container">
+      <p class="section-label">Work With Me</p>
+      <h2 class="section-title">Commissions</h2>
+      <div class="divider"></div>
+      <div class="comm-banner">
+        <h3>Daily Slots — <span style="color:var(--cyan)">Open Every Day</span></h3>
+        <p>
+          I open <strong>1 to 5 commission slots every single day.</strong><br>
+          Spots fill up fast — if you see an open slot, grab it! 🎨
+        </p>
+        <div class="comm-slots">
+          <div class="slot slot-open"></div>
+          <div class="slot slot-open"></div>
+          <div class="slot slot-open"></div>
+          <div class="slot slot-fill"></div>
+          <div class="slot slot-fill"></div>
+        </div>
+        <p style="font-size:0.78rem; color:var(--muted); margin-bottom:28px;">🟦 Open &nbsp;&nbsp; 🩷 Filling up</p>
+        <a href="https://www.tiktok.com/@blueblaze.blyz" target="_blank" class="btn btn-primary">🐾 DM on TikTok</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TikTok Live Follower Tracker -->
+  <section id="tiktok">
+    <div class="container">
+      <p class="section-label">Follow Along</p>
+      <h2 class="section-title">Find Me on TikTok</h2>
+      <div class="divider"></div>
+      <div class="tiktok-card">
+        <span class="tiktok-icon">🎵</span>
+        <h3>On the Road to <span style="color:var(--cyan)">1,000 Followers</span></h3>
+        <p style="color:var(--muted); font-size:0.9rem; margin-bottom:24px; line-height:1.7;">
+          Follow the journey live — every new follower gets us closer to 1K! 🚀
+        </p>
+
+        <!-- Live counter -->
+        <div class="live-counter-wrap">
+          <div class="live-dot-row">
+            <div class="live-dot"></div>
+            <span class="live-label">Live Count</span>
+          </div>
+          <div class="follower-number" id="follower-display">235</div>
+          <div class="follower-sub">followers on @blueblaze.blyz</div>
+        </div>
+
+        <!-- Delta badge -->
+        <div class="delta-badge hidden" id="delta-badge">
+          <span id="delta-text"></span>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="goal-bar-wrap">
+          <div class="goal-bar-label">
+            <span id="bar-left-label">235 followers</span>
+            <span style="color:var(--cyan)">🎯 Goal: 1,000</span>
+          </div>
+          <div class="goal-bar">
+            <div class="goal-bar-fill" id="progress-fill" style="width:23.5%"></div>
+          </div>
+        </div>
+        <div class="goal-pct" id="goal-pct">23.5% there — keep going! 🔥</div>
+
+        <!-- Milestones -->
+        <div class="milestones">
+          <span class="milestone m100 reached" id="m100">⭐ 100</span>
+          <span class="milestone m250" id="m250">💖 250</span>
+          <span class="milestone m500" id="m500">🔥 500</span>
+          <span class="milestone m750" id="m750">💜 750</span>
+          <span class="milestone m1000" id="m1000">🏆 1K!</span>
+        </div>
+
+        <!-- Manual update box -->
+        <div class="update-box">
+          <p>🐾 Got new followers? Update the count below!</p>
+          <div class="update-row">
+            <input
+              type="number"
+              class="update-input"
+              id="follower-input"
+              placeholder="Enter new count…"
+              min="0"
+              max="9999999"
+            />
+            <button class="btn-update" id="update-btn">Update ✓</button>
+          </div>
+        </div>
+
+        <a href="https://www.tiktok.com/@blueblaze.blyz" target="_blank" class="btn btn-primary">
+          🎵 Follow @blueblaze.blyz on TikTok
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <span class="footer-paw">🐾</span>
+      <p>Made with 💜 by <strong>BlueBlaze</strong> · Furry & Fursuit Artist</p>
+      <p style="margin-top:6px;">
+        <a href="https://www.tiktok.com/@blueblaze.blyz" target="_blank">TikTok</a> &nbsp;·&nbsp;
+        <a href="#commissions">Commissions</a> &nbsp;·&nbsp;
+        <a href="#about">About</a>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    /* ─── CONFIG ─── */
+    const GOAL = 1000;
+    const MILESTONES = [
+      { id: 'm100',  val: 100 },
+      { id: 'm250',  val: 250 },
+      { id: 'm500',  val: 500 },
+      { id: 'm750',  val: 750 },
+      { id: 'm1000', val: 1000 },
+    ];
+
+    /* ─── STATE ─── */
+    let current = parseInt(localStorage.getItem('bb_followers') || '235', 10);
+
+    /* ─── ELEMENTS ─── */
+    const display   = document.getElementById('follower-display');
+    const fill      = document.getElementById('progress-fill');
+    const pct       = document.getElementById('goal-pct');
+    const barLabel  = document.getElementById('bar-left-label');
+    const deltaBadge= document.getElementById('delta-badge');
+    const deltaText = document.getElementById('delta-text');
+    const input     = document.getElementById('follower-input');
+    const btn       = document.getElementById('update-btn');
+
+    /* ─── ANIMATE NUMBER ─── */
+    function animateCount(from, to, duration = 1200) {
+      const start = performance.now();
+      function step(now) {
+        const p = Math.min((now - start) / duration, 1);
+        const ease = 1 - Math.pow(1 - p, 3);
+        display.textContent = Math.round(from + (to - from) * ease).toLocaleString();
+        if (p < 1) requestAnimationFrame(step);
+        else display.textContent = to.toLocaleString();
+      }
+      requestAnimationFrame(step);
+    }
+
+    /* ─── UPDATE UI ─── */
+    function updateUI(newVal, oldVal) {
+      const pctVal = Math.min((newVal / GOAL) * 100, 100).toFixed(1);
+      fill.style.width = pctVal + '%';
+      barLabel.textContent = newVal.toLocaleString() + ' followers';
+
+      if (newVal >= GOAL) {
+        pct.textContent = '🎉 GOAL REACHED! You did it, BlueBlaze!';
+        pct.style.color = '#FFE566';
+      } else {
+        const left = GOAL - newVal;
+        pct.textContent = pctVal + '% there — only ' + left.toLocaleString() + ' to go! 🔥';
+        pct.style.color = '';
+      }
+
+      MILESTONES.forEach(m => {
+        const el = document.getElementById(m.id);
+        if (newVal >= m.val) el.classList.add('reached');
+        else el.classList.remove('reached');
+      });
+
+      if (oldVal !== null && newVal !== oldVal) {
+        const diff = newVal - oldVal;
+        deltaText.textContent = (diff > 0 ? '▲ +' : '▼ ') + diff.toLocaleString() + ' followers';
+        deltaBadge.classList.remove('hidden');
+        deltaBadge.style.background = diff > 0 ? 'rgba(0,255,136,0.12)' : 'rgba(255,111,216,0.12)';
+        deltaBadge.style.borderColor = diff > 0 ? 'rgba(0,255,136,0.3)' : 'rgba(255,111,216,0.3)';
+        deltaBadge.style.color = diff > 0 ? '#00FF88' : '#FF6FD8';
+        clearTimeout(deltaBadge._timer);
+        deltaBadge._timer = setTimeout(() => deltaBadge.classList.add('hidden'), 5000);
+      }
+
+      // Bump animation
+      display.classList.remove('bump');
+      void display.offsetWidth;
+      display.classList.add('bump');
+
+      // Confetti on milestone
+      if (oldVal !== null) {
+        MILESTONES.forEach(m => {
+          if (oldVal < m.val && newVal >= m.val) launchConfetti();
+        });
+      }
+    }
+
+    /* ─── INIT ─── */
+    display.textContent = current.toLocaleString();
+    updateUI(current, null);
+
+    /* ─── UPDATE BUTTON ─── */
+    btn.addEventListener('click', () => {
+      const raw = parseInt(input.value, 10);
+      if (isNaN(raw) || raw < 0) { input.style.borderColor = '#FF6FD8'; return; }
+      input.style.borderColor = '';
+      const old = current;
+      current = raw;
+      localStorage.setItem('bb_followers', current);
+      animateCount(old, current);
+      updateUI(current, old);
+      input.value = '';
+      btn.textContent = '✓ Updated!';
+      setTimeout(() => btn.textContent = 'Update ✓', 2000);
+    });
+
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') btn.click(); });
+
+    /* ─── CONFETTI ─── */
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function launchConfetti() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#FF6FD8','#00F0FF','#FFE566','#C084FC','#00FF88','#ffffff'];
+      for (let i = 0; i < 160; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          w: Math.random() * 10 + 5,
+          h: Math.random() * 5 + 3,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          r: Math.random() * Math.PI * 2,
+          dr: (Math.random() - 0.5) * 0.2,
+          dy: Math.random() * 3 + 2,
+          dx: (Math.random() - 0.5) * 2,
+          opacity: 1,
+        });
+      }
+      requestAnimationFrame(animateConfetti);
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter(p => p.opacity > 0.05);
+      particles.forEach(p => {
+        p.y += p.dy; p.x += p.dx; p.r += p.dr;
+        if (p.y > canvas.height * 0.7) p.opacity -= 0.02;
+        ctx.save();
+        ctx.globalAlpha = p.opacity;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.r);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      if (particles.length > 0) requestAnimationFrame(animateConfetti);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    /* ─── SPARKLE ON CLICK ─── */
+    const EMOJIS = ['🐾','✨','💜','🎨','⭐','💖','🔥','🌟'];
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('.update-box')) return;
+      const el = document.createElement('div');
+      el.className = 'sparkle';
+      el.textContent = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+      el.style.left = (e.clientX - 10) + 'px';
+      el.style.top  = (e.clientY - 10) + 'px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 750);
+    });
+  </script>
+
+</body>
+</html>
