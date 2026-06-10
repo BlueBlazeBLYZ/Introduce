@@ -65,7 +65,7 @@ https://blueblazeblyz.github.io/Introduce/
 And your tracker page will be at:
 
 ```
-https://YOUR-GITHUB-USERNAME.github.io/blueblaze/follower-tracker.html
+https://blueblazeblyz.github.io/Tracker-Followers/
 ```
 
 
